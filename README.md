@@ -1,4 +1,14 @@
-# Convive
+<p align="center">
+  <a href="https://github.com/convive-ecosystem">
+    <img src="https://avatars.githubusercontent.com/u/280977621?s=200&v=4" alt="Convive Ecosystem" width="120" height="120" />
+  </a>
+</p>
+
+<h1 align="center">Convive</h1>
+
+<p align="center">
+  Núcleo del <a href="https://github.com/convive-ecosystem">ecosistema Convive</a> — todo-en-uno para hogares compartidos.
+</p>
 
 App **todo-en-uno para el hogar compartido**: finanzas, tareas, listas de compra, recurrencias, presupuestos y más, en una sola plataforma autoalojada en la red local.
 
@@ -139,3 +149,9 @@ Plantilla completa en [.env.example](.env.example).
 - **Fase 2 — MVP** ✅ — auth, hogares, gastos, tareas, listas, liquidaciones, notificaciones, analíticas
 - **Fase 3 — v1** ✅ (parcial) — recurrencias (gastos y tareas), subtareas, presupuestos, despliegue Proxmox
 - **Fase 4 — v2** 🔜 — inventario, calendario de eventos, mantenimiento, OCR de recibos, export PDF/CSV
+
+---
+
+## Licencia
+
+[MIT](LICENSE) © MiguelJiRo
