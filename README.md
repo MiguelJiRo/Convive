@@ -152,6 +152,16 @@ Plantilla completa en [.env.example](.env.example).
 
 ---
 
+## Contribuir
+
+¿Encontraste un bug, tienes una idea o quieres añadir un módulo nuevo al ecosistema?
+
+- **Bugs y mejoras del núcleo** → [issues de este repo](https://github.com/MiguelJiRo/Convive/issues).
+- **Módulos** → cada uno vive en su propio repo bajo [`convive-ecosystem`](https://github.com/convive-ecosystem). Para uno nuevo, parte de [`module-template`](https://github.com/convive-ecosystem/module-template) y publica releases con tag `vX.Y.Z`.
+- **Pull requests** → bienvenidas. Si tocas el núcleo, intenta acompañarlas de un test (vitest en `apps/server`).
+
+---
+
 ## Licencia
 
 [MIT](LICENSE) © MiguelJiRo
