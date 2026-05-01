@@ -23,12 +23,12 @@ modulesRouter.get(
 // Catálogo. Lee MARKETPLACE_URL del entorno (URL HTTP o file://), o cae a un
 // catálogo embebido con los DLCs oficiales por defecto.
 const DEFAULT_OFFICIAL_CATALOG = [
-  { id: 'expenses', name: 'Finanzas', version: '1.0.0', description: 'Gastos compartidos con splits, recibos y ciclo de pago.', icon: 'wallet', source: 'convive-ecosystem/module-expenses' },
-  { id: 'settlements', name: 'Liquidaciones', version: '1.0.0', description: 'Liquidaciones manuales y sugerencia óptima de pagos.', icon: 'arrow-left-right', source: 'convive-ecosystem/module-settlements', depends: ['expenses'] },
-  { id: 'analytics', name: 'Analíticas', version: '1.0.0', description: 'Resúmenes y gráficos de los gastos del hogar.', icon: 'bar-chart-3', source: 'convive-ecosystem/module-analytics', depends: ['expenses', 'settlements'] },
-  { id: 'recurring-expenses', name: 'Gastos recurrentes', version: '1.0.0', description: 'Genera gastos repetitivos automáticamente cada noche.', icon: 'refresh-cw', source: 'convive-ecosystem/module-recurring-expenses', depends: ['expenses'] },
-  { id: 'budgets', name: 'Presupuestos', version: '1.0.0', description: 'Presupuestos por categoría con barras de progreso.', icon: 'target', source: 'convive-ecosystem/module-budgets', depends: ['expenses'] },
-  { id: 'shopping', name: 'Lista de compra', version: '1.0.0', description: 'Listas de compra múltiples y conversión a gasto.', icon: 'shopping-cart', source: 'convive-ecosystem/module-shopping' },
+  { id: 'expenses', name: 'Finanzas', version: '1.1.0', description: 'Gastos compartidos con splits, recibos y ciclo de pago.', icon: 'wallet', source: 'convive-ecosystem/module-expenses' },
+  { id: 'settlements', name: 'Liquidaciones', version: '1.1.0', description: 'Liquidaciones manuales y sugerencia óptima de pagos.', icon: 'arrow-left-right', source: 'convive-ecosystem/module-settlements', depends: ['expenses'] },
+  { id: 'analytics', name: 'Analíticas', version: '1.1.0', description: 'Resúmenes y gráficos de los gastos del hogar.', icon: 'bar-chart-3', source: 'convive-ecosystem/module-analytics', depends: ['expenses', 'settlements'] },
+  { id: 'recurring-expenses', name: 'Gastos recurrentes', version: '1.1.0', description: 'Genera gastos repetitivos automáticamente cada noche.', icon: 'refresh-cw', source: 'convive-ecosystem/module-recurring-expenses', depends: ['expenses'] },
+  { id: 'budgets', name: 'Presupuestos', version: '1.1.0', description: 'Presupuestos por categoría con barras de progreso.', icon: 'target', source: 'convive-ecosystem/module-budgets', depends: ['expenses'] },
+  { id: 'shopping', name: 'Lista de compra', version: '1.1.0', description: 'Listas de compra múltiples y conversión a gasto.', icon: 'shopping-cart', source: 'convive-ecosystem/module-shopping' },
   { id: 'telegram-notifications', name: 'Notificaciones por Telegram', version: '1.0.0', description: 'Reenvía notificaciones del hogar a Telegram. Token y chat_id editables desde la app.', icon: 'send', source: 'convive-ecosystem/module-telegram-notifications' },
 ];
 
