@@ -31,7 +31,7 @@ export function TelegramPage() {
         <Card>
           <CardContent className="py-8 text-center space-y-3">
             <p className="text-muted-foreground">
-              El módulo "Notificaciones por Telegram" no está instalado o está inactivo.
+              El módulo &quot;Notificaciones por Telegram&quot; no está instalado o está inactivo.
             </p>
             <Button asChild variant="outline">
               <a href="/settings/modules">Ir a Módulos</a>
@@ -58,7 +58,6 @@ export function TelegramPage() {
 }
 
 function BotSettingsCard({ onChange }) {
-  const qc = useQueryClient();
   const { data, refetch } = useQuery({
     queryKey: ['telegram', 'settings'],
     queryFn: () => api('/m/telegram-notifications/settings'),
