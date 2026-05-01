@@ -16,7 +16,7 @@ import { api } from '@/lib/api';
 
 export function Topbar() {
   const { user, households, activeHousehold, selectHousehold, logout } = useAuth();
-  const { theme, setTheme } = useTheme();
+  const { resolvedTheme, setTheme } = useTheme();
   const nav = useNavigate();
   const qc = useQueryClient();
 
@@ -68,9 +68,9 @@ export function Topbar() {
           variant="ghost"
           size="icon"
           aria-label="tema"
-          onClick={() => setTheme(theme === 'dark' ? 'light' : 'dark')}
+          onClick={() => setTheme(resolvedTheme === 'dark' ? 'light' : 'dark')}
         >
-          {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          {resolvedTheme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
         </Button>
         <Button
           variant="ghost"
