@@ -1,5 +1,4 @@
 import { NavLink } from 'react-router-dom';
-import { useQuery } from '@tanstack/react-query';
 import {
   LayoutDashboard,
   ListChecks,
@@ -8,43 +7,25 @@ import {
   Boxes,
   Bell,
   Users,
-  Send,
 } from 'lucide-react';
 import { cn } from '@/lib/cn';
-import { api } from '@/lib/api';
-import { useAuth } from '@/context/AuthContext';
+import { useRegisteredNavItems } from '@/plugins/registry';
 
 const coreItems = [
-  { to: '/', label: 'Inicio', icon: LayoutDashboard, end: true },
-  { to: '/tasks', label: 'Tareas', icon: ListChecks },
-  { to: '/recurring-tasks', label: 'Tareas recurrentes', icon: RefreshCw },
-  { to: '/notifications', label: 'Notificaciones', icon: Bell },
-  { to: '/households', label: 'Hogares', icon: Users },
-  { to: '/settings/modules', label: 'Módulos', icon: Boxes },
-  { to: '/settings', label: 'Ajustes', icon: Settings },
+  { to: '/', label: 'Inicio', icon: LayoutDashboard, end: true, order: 0 },
+  { to: '/tasks', label: 'Tareas', icon: ListChecks, order: 10 },
+  { to: '/recurring-tasks', label: 'Tareas recurrentes', icon: RefreshCw, order: 15 },
+  { to: '/notifications', label: 'Notificaciones', icon: Bell, order: 80 },
+  { to: '/households', label: 'Hogares', icon: Users, order: 90 },
+  { to: '/settings/modules', label: 'Módulos', icon: Boxes, order: 95 },
+  { to: '/settings', label: 'Ajustes', icon: Settings, order: 100 },
 ];
 
-// Items que aporta cada módulo del cliente cuando su backend está cargado.
-const moduleItems = {
-  'telegram-notifications': { to: '/telegram', label: 'Telegram', icon: Send },
-};
-
 function useNavItems() {
-  const { activeHousehold } = useAuth();
-  const { data } = useQuery({
-    queryKey: ['modules'],
-    queryFn: () => api('/modules'),
-    enabled: !!activeHousehold,
-    staleTime: 30_000,
-  });
-  const loaded = new Set((data?.modules ?? []).filter((m) => m.loaded).map((m) => m.id));
-  const extras = [];
-  for (const [id, item] of Object.entries(moduleItems)) {
-    if (loaded.has(id)) extras.push(item);
-  }
-  // Insertamos los extras antes de Ajustes
-  const settingsIdx = coreItems.findIndex((i) => i.to === '/settings');
-  return [...coreItems.slice(0, settingsIdx), ...extras, ...coreItems.slice(settingsIdx)];
+  const moduleItems = useRegisteredNavItems();
+  return [...coreItems, ...moduleItems].sort(
+    (a, b) => (a.order ?? 50) - (b.order ?? 50),
+  );
 }
 
 export function Sidebar() {

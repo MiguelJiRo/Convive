@@ -2,6 +2,9 @@ import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+// Inicializa window.__convive_host antes de renderizar para que cualquier
+// módulo dinámico que se cargue después pueda resolver `@convive/host`.
+import '@/host-runtime/expose';
 import App from './App.jsx';
 import { AuthProvider } from '@/context/AuthContext';
 import { ThemeProvider } from '@/context/ThemeContext';

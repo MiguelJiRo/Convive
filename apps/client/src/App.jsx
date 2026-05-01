@@ -15,6 +15,7 @@ import { SettingsPage } from '@/pages/Settings';
 import { ModulesPage } from '@/pages/Modules';
 import { TelegramPage } from '@/pages/Telegram';
 import { syncModulesFromBackend } from '@/plugins/loader';
+import { useRegisteredRoutes } from '@/plugins/registry';
 
 function HouseholdGate({ children }) {
   const { ready, user, households } = useAuth();
@@ -26,6 +27,7 @@ function HouseholdGate({ children }) {
 
 export default function App() {
   const { user, activeHousehold } = useAuth();
+  const moduleRoutes = useRegisteredRoutes();
 
   useEffect(() => {
     if (user && activeHousehold) syncModulesFromBackend();
@@ -60,6 +62,13 @@ export default function App() {
         <Route path="settings" element={<SettingsPage />} />
         <Route path="settings/modules" element={<ModulesPage />} />
         <Route path="telegram" element={<TelegramPage />} />
+        {moduleRoutes.map((r) => (
+          <Route
+            key={r.path}
+            path={r.path.replace(/^\//, '')}
+            element={r.element}
+          />
+        ))}
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

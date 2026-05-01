@@ -229,6 +229,19 @@ async function loadOne(entry) {
   }
   await def.register(ctx);
 
+  // UI dinámica: si el módulo trae bundle compilado en client/dist/, lo
+  // servimos como static en /api/m/<id>/ui/. Lo montamos en el dynamicRouter
+  // ANTES del moduleRouter para que no le aplique el authRequired que el
+  // módulo suele instalar en sus propias rutas. Los assets UI son públicos.
+  // Lo registramos SIEMPRE (incluso si el dir no existe) y con
+  // fallthrough:false para que un fichero ausente devuelva 404 en lugar de
+  // caer al authRequired del moduleRouter (lo que daría 401 confuso).
+  const uiDir = path.join(dir, 'client', 'dist');
+  dynamicRouter.use(
+    `/m/${manifest.id}/ui`,
+    express.static(uiDir, { fallthrough: false }),
+  );
+
   // dynamicRouter está montado en /api, así que los paths van sin /api.
   dynamicRouter.use(`/m/${manifest.id}`, moduleRouter);
   if (manifest._legacyPaths?.length) {

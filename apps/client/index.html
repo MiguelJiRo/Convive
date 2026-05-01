@@ -2,6 +2,20 @@
 <html lang="es">
   <head>
     <meta charset="UTF-8" />
+    <!--
+      Import map para que los módulos cargados dinámicamente puedan resolver
+      `@convive/host` y compartir la misma instancia de React/Router/Query
+      que el host. Debe declararse antes que cualquier <script type="module">
+      para que el navegador la considere durante la resolución.
+    -->
+    <script type="importmap">
+      {
+        "imports": {
+          "@convive/host": "/host/runtime.js",
+          "@convive/host/jsx-runtime": "/host/jsx-runtime.js"
+        }
+      }
+    </script>
     <link rel="icon" type="image/svg+xml" href="/icon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="theme-color" content="#0f172a" />
