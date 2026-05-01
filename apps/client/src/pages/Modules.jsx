@@ -227,6 +227,12 @@ function Marketplace({ onInstalled }) {
           <CardContent className="py-4 space-y-2">
             <div className="flex items-center gap-2 flex-wrap">
               <span className="font-semibold">{m.name}</span>
+              <Badge variant="secondary">v{m.latestVersion ?? m.version}</Badge>
+              {m.installed && m.installedVersion && m.installedVersion !== m.latestVersion && (
+                <Badge variant="outline" className="text-amber-700 border-amber-500/40">
+                  instalada: v{m.installedVersion}
+                </Badge>
+              )}
               {m.depends?.length > 0 && (
                 <span className="text-xs text-muted-foreground">
                   necesita: {m.depends.join(', ')}

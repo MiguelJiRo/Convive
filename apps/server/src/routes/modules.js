@@ -126,6 +126,28 @@ modulesRouter.post(
   }),
 );
 
+// Calcula el cierre transitivo de módulos cargados que dependen (directa o
+// indirectamente) de targetId. Devuelve los IDs en orden topológico inverso
+// (los más profundos primero) para poder desactivarlos sin romper deps.
+function findDependents(targetId, states) {
+  const out = [];
+  const visited = new Set([targetId]);
+  let frontier = [targetId];
+  while (frontier.length) {
+    const next = [];
+    for (const s of states) {
+      if (visited.has(s.id) || !s.loaded) continue;
+      if (s.depends?.some((d) => frontier.includes(d))) {
+        next.push(s.id);
+        visited.add(s.id);
+      }
+    }
+    out.push(...next);
+    frontier = next;
+  }
+  return out;
+}
+
 modulesRouter.post(
   '/:id/update',
   householdScope,
@@ -139,6 +161,13 @@ modulesRouter.post(
     const source = req.body?.source ?? m.installSource;
     if (!source) throw new HttpError(400, 'no_install_source_recorded');
 
+    // Dependientes que están cargados y habrá que reactivar al final.
+    const dependents = findDependents(id, states);
+    // Desactivamos primero los más profundos (último elemento), luego el resto.
+    for (const depId of [...dependents].reverse()) {
+      await setModuleEnabled(depId, false);
+    }
+
     const wasEnabled = m.loaded;
     if (wasEnabled) await setModuleEnabled(id, false);
 
@@ -149,6 +178,11 @@ modulesRouter.post(
     }
 
     if (wasEnabled) await setModuleEnabled(id, true);
+    // Reactivamos en orden topológico (los menos profundos primero).
+    for (const depId of dependents) {
+      await setModuleEnabled(depId, true);
+    }
+
     res.json({ updated: result, modules: getModuleStates() });
   }),
 );
