@@ -1,9 +1,0 @@
-{
-  "id": "settlements",
-  "name": "Liquidaciones",
-  "version": "1.0.0",
-  "convive": ">=0.2.0",
-  "description": "Liquidaciones manuales y sugerencia óptima de pagos.",
-  "icon": "arrow-left-right",
-  "depends": ["expenses"]
-}

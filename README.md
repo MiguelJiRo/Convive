@@ -40,22 +40,12 @@ Convive/
 ├── apps/
 │   ├── client/                 ← React + Vite + Tailwind
 │   └── server/                 ← Express + SQLite + sistema de plugins
-├── modules-source/             ← módulos instalables (plugins)
-│   ├── analytics/
-│   ├── budgets/
-│   ├── expenses/
-│   ├── recurring-expenses/
-│   ├── settlements/
-│   ├── shopping/
-│   ├── telegram-notifications/
-│   └── _template/              ← plantilla para crear nuevos módulos
 ├── caddy/                      ← Caddyfile + certs locales (mkcert)
 ├── data/                       ← volumen persistente (SQLite, uploads, backups)
 ├── scripts/
 │   ├── setup.sh                ← bootstrap inicial (genera secrets, certs)
 │   ├── update.sh               ← actualiza imagen y reinicia
-│   ├── backup.sh               ← backup rotado a 14 días
-│   └── build-modules.sh        ← empaqueta módulos a dist-modules/
+│   └── backup.sh               ← backup rotado a 14 días
 ├── docker-compose.yml
 ├── docker-compose.dev.yml
 └── .env.example
@@ -74,13 +64,17 @@ Convive/
 - Sistema de plugins: módulos se instalan/desinstalan desde la UI o por CLI
 
 ### Módulos disponibles
-- **expenses** — Gastos con splits (50/50, equal, %, custom), recibos, ciclo claim/confirm
-- **recurring-expenses** — Gastos recurrentes con cron nocturno + ejecución manual
-- **shopping** — Listas de compra múltiples, items, conversión "compra → gasto"
-- **settlements** — Liquidaciones manuales y sugerencia óptima
-- **budgets** — Presupuestos por categoría con barras de progreso (verde/ámbar/rojo)
-- **analytics** — Análisis por categoría, tendencia y comparativa
-- **telegram-notifications** — Bot de Telegram para avisos
+Los módulos viven en repos independientes dentro de la organización [`convive-ecosystem`](https://github.com/convive-ecosystem) y se instalan desde la app (Ajustes → Módulos):
+
+- [**module-expenses**](https://github.com/convive-ecosystem/module-expenses) — Gastos con splits (50/50, equal, %, custom), recibos, ciclo claim/confirm
+- [**module-recurring-expenses**](https://github.com/convive-ecosystem/module-recurring-expenses) — Gastos recurrentes con cron nocturno + ejecución manual
+- [**module-shopping**](https://github.com/convive-ecosystem/module-shopping) — Listas de compra múltiples, items, conversión "compra → gasto"
+- [**module-settlements**](https://github.com/convive-ecosystem/module-settlements) — Liquidaciones manuales y sugerencia óptima
+- [**module-budgets**](https://github.com/convive-ecosystem/module-budgets) — Presupuestos por categoría con barras de progreso (verde/ámbar/rojo)
+- [**module-analytics**](https://github.com/convive-ecosystem/module-analytics) — Análisis por categoría, tendencia y comparativa
+- [**module-telegram-notifications**](https://github.com/convive-ecosystem/module-telegram-notifications) — Bot de Telegram para avisos
+
+Para crear un módulo nuevo, parte de [`module-template`](https://github.com/convive-ecosystem/module-template) y publica releases con tag `vX.Y.Z`.
 
 ---
 

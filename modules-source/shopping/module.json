@@ -1,9 +1,0 @@
-{
-  "id": "shopping",
-  "name": "Lista de compra",
-  "version": "1.0.0",
-  "convive": ">=0.2.0",
-  "description": "Listas de compra múltiples y conversión a gasto.",
-  "icon": "shopping-cart",
-  "depends": []
-}
