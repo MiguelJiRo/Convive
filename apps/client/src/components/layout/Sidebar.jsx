@@ -1,4 +1,5 @@
 import { NavLink } from 'react-router-dom';
+import { useQuery } from '@tanstack/react-query';
 import {
   LayoutDashboard,
   ListChecks,
@@ -7,8 +8,11 @@ import {
   Boxes,
   Bell,
   Users,
+  Send,
 } from 'lucide-react';
 import { cn } from '@/lib/cn';
+import { api } from '@/lib/api';
+import { useAuth } from '@/context/AuthContext';
 import { useRegisteredNavItems } from '@/plugins/registry';
 
 const coreItems = [
@@ -21,9 +25,27 @@ const coreItems = [
   { to: '/settings', label: 'Ajustes', icon: Settings, order: 100 },
 ];
 
+// Módulos que aún no migraron a UI dinámica pero traen una página fija en
+// el host (ej: telegram-notifications). Cuando estén bundleados como módulos
+// dinámicos, este mapa se vacía.
+const STATIC_MODULE_NAV = {
+  'telegram-notifications': { to: '/telegram', label: 'Telegram', icon: Send, order: 60 },
+};
+
 function useNavItems() {
-  const moduleItems = useRegisteredNavItems();
-  return [...coreItems, ...moduleItems].sort(
+  const { activeHousehold } = useAuth();
+  const dynamicItems = useRegisteredNavItems();
+  const { data } = useQuery({
+    queryKey: ['modules'],
+    queryFn: () => api('/modules'),
+    enabled: !!activeHousehold,
+    staleTime: 30_000,
+  });
+  const loaded = new Set((data?.modules ?? []).filter((m) => m.loaded).map((m) => m.id));
+  const staticItems = Object.entries(STATIC_MODULE_NAV)
+    .filter(([id]) => loaded.has(id))
+    .map(([, item]) => item);
+  return [...coreItems, ...dynamicItems, ...staticItems].sort(
     (a, b) => (a.order ?? 50) - (b.order ?? 50),
   );
 }

@@ -9,7 +9,8 @@ import { api } from '@/lib/api';
 import { useModuleRegistry } from './registry';
 
 let lastModules = [];
-const importedById = new Map(); // moduleId -> moduleNamespace (cache)
+const importedById = new Map(); // moduleId -> { version, mod } (cache de éxitos)
+const noUIByVersion = new Map(); // moduleId -> version sin UI (para evitar reintentos)
 
 function buildContext(moduleId) {
   const buf = { routes: [], navItems: [], widgets: [] };
@@ -35,14 +36,15 @@ function buildContext(moduleId) {
   };
 }
 
-async function loadModuleUI(moduleId) {
-  if (importedById.has(moduleId)) {
-    // Ya cargado: solo re-registramos por si el registry se hubiera limpiado.
-    const mod = importedById.get(moduleId);
-    if (mod?.default?.register) {
+async function loadModuleUI(moduleId, version) {
+  const cached = importedById.get(moduleId);
+  if (cached && cached.version === version) {
+    // Ya cargado en esta versión: solo re-registramos por si el registry
+    // se hubiera limpiado externamente.
+    if (cached.mod?.default?.register) {
       const { ctx, flush } = buildContext(moduleId);
       try {
-        await mod.default.register(ctx);
+        await cached.mod.default.register(ctx);
         flush();
       } catch (e) {
         console.error(`[plugins] register() error for ${moduleId}`, e);
@@ -50,10 +52,12 @@ async function loadModuleUI(moduleId) {
     }
     return;
   }
+  // Si esta versión ya falló antes, no reintentamos hasta que cambie.
+  if (noUIByVersion.get(moduleId) === version) return;
   try {
-    const url = `/api/m/${moduleId}/ui/index.js?v=${Date.now()}`;
+    const url = `/api/m/${moduleId}/ui/index.js?v=${encodeURIComponent(version ?? Date.now())}`;
     const mod = await import(/* @vite-ignore */ url);
-    importedById.set(moduleId, mod);
+    importedById.set(moduleId, { version, mod });
     if (!mod.default?.register || typeof mod.default.register !== 'function') {
       console.warn(`[plugins] ${moduleId} bundle no expone default.register()`);
       return;
@@ -61,11 +65,13 @@ async function loadModuleUI(moduleId) {
     const { ctx, flush } = buildContext(moduleId);
     await mod.default.register(ctx);
     flush();
-    console.info(`[plugins] UI cargada: ${moduleId}`);
+    console.info(`[plugins] UI cargada: ${moduleId} v${version}`);
   } catch (e) {
     // Un 404 aquí significa que el módulo no publicó bundle UI: es válido
-    // (módulos solo-backend como telegram-notifications). No spamear.
+    // (módulos solo-backend como telegram-notifications). Cacheamos para no
+    // reintentar en cada render hasta que cambie la versión.
     if (e?.message?.includes('404') || e?.message?.includes('Failed to fetch')) {
+      noUIByVersion.set(moduleId, version);
       console.info(`[plugins] ${moduleId} sin UI dinámica`);
     } else {
       console.error(`[plugins] error cargando UI de ${moduleId}`, e);
@@ -82,22 +88,28 @@ export async function syncModulesFromBackend() {
   }
   lastModules = data.modules ?? [];
 
-  const loadedIds = new Set(lastModules.filter((m) => m.loaded).map((m) => m.id));
-  const previouslyRegistered = new Set(useModuleRegistry.getState().byId.keys());
+  const loadedById = new Map(
+    lastModules.filter((m) => m.loaded).map((m) => [m.id, m.version]),
+  );
 
-  // Quita los que ya no están cargados.
-  for (const id of previouslyRegistered) {
-    if (!loadedIds.has(id)) {
+  // 1. Quita los módulos que dejaron de estar cargados, y los que cambiaron
+  //    de versión (para que se re-registre el nuevo bundle).
+  for (const id of [...useModuleRegistry.getState().byId.keys()]) {
+    const cached = importedById.get(id);
+    const newVersion = loadedById.get(id);
+    if (!loadedById.has(id) || cached?.version !== newVersion) {
       useModuleRegistry.getState().unregisterModule(id);
       importedById.delete(id);
+      noUIByVersion.delete(id);
     }
   }
 
-  // Carga los nuevos.
+  // 2. Carga (o recarga) los que no están en el registry actual.
+  const stillRegistered = new Set(useModuleRegistry.getState().byId.keys());
   await Promise.all(
-    [...loadedIds]
-      .filter((id) => !previouslyRegistered.has(id))
-      .map((id) => loadModuleUI(id)),
+    [...loadedById.entries()]
+      .filter(([id]) => !stillRegistered.has(id))
+      .map(([id, version]) => loadModuleUI(id, version)),
   );
 
   return lastModules;

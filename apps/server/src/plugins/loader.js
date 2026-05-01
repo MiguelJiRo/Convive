@@ -233,14 +233,14 @@ async function loadOne(entry) {
   // servimos como static en /api/m/<id>/ui/. Lo montamos en el dynamicRouter
   // ANTES del moduleRouter para que no le aplique el authRequired que el
   // módulo suele instalar en sus propias rutas. Los assets UI son públicos.
-  // Lo registramos SIEMPRE (incluso si el dir no existe) y con
-  // fallthrough:false para que un fichero ausente devuelva 404 en lugar de
-  // caer al authRequired del moduleRouter (lo que daría 401 confuso).
+  // Si no hay bundle (módulo solo-backend o versión vieja), respondemos 404
+  // explícito en lugar de caer al moduleRouter (que daría 401) o de hacer
+  // saltar express.static a 500 cuando el directorio no existe.
   const uiDir = path.join(dir, 'client', 'dist');
-  dynamicRouter.use(
-    `/m/${manifest.id}/ui`,
-    express.static(uiDir, { fallthrough: false }),
-  );
+  dynamicRouter.use(`/m/${manifest.id}/ui`, express.static(uiDir));
+  dynamicRouter.use(`/m/${manifest.id}/ui`, (_req, res) => {
+    res.status(404).json({ error: 'ui_bundle_not_found' });
+  });
 
   // dynamicRouter está montado en /api, así que los paths van sin /api.
   dynamicRouter.use(`/m/${manifest.id}`, moduleRouter);
