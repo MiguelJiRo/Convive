@@ -1,16 +1,17 @@
 # Convive
 
-App **todo-en-uno para el hogar compartido**: finanzas, tareas, lista de compras, inventario, calendario y más, en una sola plataforma autoalojada en Proxmox dentro de la red local.
+App **todo-en-uno para el hogar compartido**: finanzas, tareas, listas de compra, recurrencias, presupuestos y más, en una sola plataforma autoalojada en la red local.
 
 ---
 
 ## Objetivos
 
 - **Una sola app** para gestionar todo lo que pasa en un hogar compartido (pareja, piso, familia).
-- **Self-hosted** en un LXC/VM de Proxmox, accesible solo desde la red local (LAN).
+- **Self-hosted** en un LXC/VM (pensado para Proxmox), accesible solo desde la red local (LAN).
 - **Stack moderno**: React + Node/Express + SQLite, todo en Docker.
 - **Sin dependencias en la nube**: privacidad total, datos en casa.
-- **PWA** instalable desde el móvil para notificaciones push y acceso rápido.
+- **PWA** instalable desde el móvil (Web Push opcional).
+- **Arquitectura modular**: funcionalidades extra como plugins instalables.
 
 ---
 
@@ -23,53 +24,124 @@ App **todo-en-uno para el hogar compartido**: finanzas, tareas, lista de compras
 | UI              | shadcn/ui + Lucide icons + Recharts                     |
 | Backend         | Node.js 20 + Express 4 (ES Modules)                     |
 | BBDD            | SQLite (better-sqlite3) con WAL                         |
-| Auth            | JWT + bcrypt                                            |
-| Notificaciones  | Telegram Bot + Web Push (PWA)                           |
-| Reverse proxy   | Caddy o Nginx (HTTPS local con cert autofirmado)        |
+| Auth            | JWT (access + refresh en cookie HttpOnly) + bcrypt      |
+| Notificaciones  | Telegram Bot + Web Push (PWA, opcional)                 |
+| Reverse proxy   | Caddy (HTTPS local con cert autofirmado vía mkcert)     |
 | Contenedores    | Docker + Docker Compose                                 |
 | Despliegue      | LXC en Proxmox (Debian 12) con Docker dentro            |
 
 ---
 
-## Estructura del repo (planificada)
+## Estructura del repo
 
 ```
 Convive/
-├── README.md                    ← este archivo
-├── docs/                        ← documentación de diseño
-│   ├── ARCHITECTURE.md
-│   ├── FEATURES.md
-│   ├── DATA_MODEL.md
-│   ├── API.md
-│   ├── ROADMAP.md
-│   ├── DEPLOYMENT_PROXMOX.md
-│   └── DECISIONS.md             ← ADRs (decisiones de arquitectura)
+├── README.md
 ├── apps/
-│   ├── client/                  ← React + Vite + Tailwind
-│   └── server/                  ← Express + SQLite
-├── data/                        ← volumen persistente (SQLite, uploads)
+│   ├── client/                 ← React + Vite + Tailwind
+│   └── server/                 ← Express + SQLite + sistema de plugins
+├── modules-source/             ← módulos instalables (plugins)
+│   ├── analytics/
+│   ├── budgets/
+│   ├── expenses/
+│   ├── recurring-expenses/
+│   ├── settlements/
+│   ├── shopping/
+│   ├── telegram-notifications/
+│   └── _template/              ← plantilla para crear nuevos módulos
+├── caddy/                      ← Caddyfile + certs locales (mkcert)
+├── data/                       ← volumen persistente (SQLite, uploads, backups)
+├── scripts/
+│   ├── setup.sh                ← bootstrap inicial (genera secrets, certs)
+│   ├── update.sh               ← actualiza imagen y reinicia
+│   ├── backup.sh               ← backup rotado a 14 días
+│   └── build-modules.sh        ← empaqueta módulos a dist-modules/
 ├── docker-compose.yml
 ├── docker-compose.dev.yml
-├── Caddyfile                    ← reverse proxy
 └── .env.example
 ```
 
 ---
 
-## Estado actual
+## Funcionalidades
 
-**Fase 0 — Diseño y planificación.** Solo documentación. No hay código todavía.
+### Núcleo
+- Auth con JWT + refresh token en cookie HttpOnly
+- Hogares: crear, unirse por código, miembros y roles
+- Categorías por defecto + CRUD
+- Tareas con tablero Kanban (drag & drop), subtareas, asignación, rollover mensual
+- Notificaciones in-app
+- Sistema de plugins: módulos se instalan/desinstalan desde la UI o por CLI
 
-Siguiente paso: aprobar `docs/FEATURES.md` y `docs/DATA_MODEL.md`, luego scaffolding del monorepo.
+### Módulos disponibles
+- **expenses** — Gastos con splits (50/50, equal, %, custom), recibos, ciclo claim/confirm
+- **recurring-expenses** — Gastos recurrentes con cron nocturno + ejecución manual
+- **shopping** — Listas de compra múltiples, items, conversión "compra → gasto"
+- **settlements** — Liquidaciones manuales y sugerencia óptima
+- **budgets** — Presupuestos por categoría con barras de progreso (verde/ámbar/rojo)
+- **analytics** — Análisis por categoría, tendencia y comparativa
+- **telegram-notifications** — Bot de Telegram para avisos
 
 ---
 
-## Acceso rápido a docs
+## Arranque rápido (modo dev, sin Docker)
 
-- [Arquitectura](docs/ARCHITECTURE.md)
-- [Funcionalidades](docs/FEATURES.md)
-- [Modelo de datos](docs/DATA_MODEL.md)
-- [API](docs/API.md)
-- [Roadmap](docs/ROADMAP.md)
-- [Despliegue en Proxmox](docs/DEPLOYMENT_PROXMOX.md)
-- [Decisiones de arquitectura](docs/DECISIONS.md)
+```bash
+# Backend
+cd apps/server
+cp .env.example .env             # ajusta JWT_SECRET y REFRESH_SECRET
+npm install
+npm run migrate                  # crea data/convive.db
+npm run dev                      # http://localhost:3001
+
+# Frontend (otra terminal)
+cd apps/client
+npm install
+npm run dev                      # http://localhost:5173 (proxy /api → :3001)
+```
+
+Abre http://localhost:5173, regístrate y crea un hogar.
+
+## Arranque con Docker (similar a producción)
+
+```bash
+cp .env.example .env             # configura secrets
+docker compose up -d --build
+```
+
+Frontend servido por Caddy en `https://convive.lan`.
+
+---
+
+## Tests
+
+```bash
+cd apps/server
+npm test                         # vitest
+```
+
+CI ejecuta tests del server + lint/build del cliente en cada push y PR (ver `.github/workflows/ci.yml`).
+
+---
+
+## Variables de entorno clave
+
+| Variable             | Descripción                                       |
+|----------------------|---------------------------------------------------|
+| `JWT_SECRET`         | Firma de access tokens (≥ 32 chars)               |
+| `REFRESH_SECRET`     | Firma de refresh tokens                           |
+| `DATA_DIR`           | Carpeta SQLite + uploads (default `./data`)       |
+| `CORS_ORIGIN`        | Origen permitido por CORS                         |
+| `CADDY_DOMAIN`       | Dominio LAN (default `convive.lan`)               |
+| `TELEGRAM_BOT_TOKEN` | Bot de Telegram (opcional, módulo)                |
+| `VAPID_PUBLIC/PRIVATE` | Web Push para PWA (opcional)                    |
+
+Plantilla completa en [.env.example](.env.example).
+
+---
+
+## Estado del desarrollo
+
+- **Fase 2 — MVP** ✅ — auth, hogares, gastos, tareas, listas, liquidaciones, notificaciones, analíticas
+- **Fase 3 — v1** ✅ (parcial) — recurrencias (gastos y tareas), subtareas, presupuestos, despliegue Proxmox
+- **Fase 4 — v2** 🔜 — inventario, calendario de eventos, mantenimiento, OCR de recibos, export PDF/CSV
