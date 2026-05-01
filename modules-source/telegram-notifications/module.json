@@ -1,0 +1,9 @@
+{
+  "id": "telegram-notifications",
+  "name": "Notificaciones por Telegram",
+  "version": "1.0.0",
+  "convive": ">=0.2.0",
+  "description": "Reenvía las notificaciones del hogar a Telegram. Token y chat_id editables desde la app.",
+  "icon": "send",
+  "depends": []
+}

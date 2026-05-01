@@ -1,0 +1,17 @@
+{
+  "name": "Convive",
+  "short_name": "Convive",
+  "description": "App todo-en-uno para hogares compartidos",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0f172a",
+  "theme_color": "#0f172a",
+  "icons": [
+    {
+      "src": "/icon.svg",
+      "type": "image/svg+xml",
+      "sizes": "any",
+      "purpose": "any"
+    }
+  ]
+}

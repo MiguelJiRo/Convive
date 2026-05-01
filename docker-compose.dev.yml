@@ -1,0 +1,23 @@
+services:
+  server:
+    build:
+      context: ./apps/server
+    image: convive-server:dev
+    container_name: convive-server-dev
+    command: ["node", "--watch", "src/index.js"]
+    environment:
+      NODE_ENV: development
+      PORT: 3001
+      DATA_DIR: /data
+      JWT_SECRET: dev-jwt-secret-change-me-change-me-change-me-change-me
+      REFRESH_SECRET: dev-refresh-secret-change-me-change-me-change-me-change-me
+      JWT_TTL: 15m
+      REFRESH_TTL_DAYS: 30
+      CORS_ORIGIN: http://localhost:5173
+      TZ: Europe/Madrid
+    volumes:
+      - ./apps/server:/app
+      - /app/node_modules
+      - ./data:/data
+    ports:
+      - "3001:3001"

@@ -1,0 +1,9 @@
+{
+  "id": "budgets",
+  "name": "Presupuestos",
+  "version": "1.0.0",
+  "convive": ">=0.2.0",
+  "description": "Presupuestos por categoría con barras de progreso.",
+  "icon": "target",
+  "depends": ["expenses"]
+}

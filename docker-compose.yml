@@ -1,0 +1,80 @@
+services:
+  server:
+    build:
+      context: ./apps/server
+    image: convive-server:latest
+    container_name: convive-server
+    restart: unless-stopped
+    environment:
+      NODE_ENV: ${NODE_ENV:-production}
+      PORT: 3001
+      DATA_DIR: /data
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+      REFRESH_SECRET: ${REFRESH_SECRET:?set REFRESH_SECRET in .env}
+      JWT_TTL: ${JWT_TTL:-15m}
+      REFRESH_TTL_DAYS: ${REFRESH_TTL_DAYS:-30}
+      CORS_ORIGIN: https://${CADDY_DOMAIN:-convive.lan}
+      VAPID_PUBLIC: ${VAPID_PUBLIC:-}
+      VAPID_PRIVATE: ${VAPID_PRIVATE:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
+      TZ: ${TZ:-Europe/Madrid}
+    volumes:
+      - ./data:/data
+    expose:
+      - "3001"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:3001/api/health').then(r=>r.ok?process.exit(0):process.exit(1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - convive
+
+  client:
+    build:
+      context: ./apps/client
+    image: convive-client:latest
+    container_name: convive-client
+    restart: unless-stopped
+    volumes:
+      - client_dist:/srv
+    networks:
+      - convive
+
+  caddy:
+    image: caddy:2
+    container_name: convive-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      CADDY_DOMAIN: ${CADDY_DOMAIN:-convive.lan}
+    volumes:
+      - ./caddy/Caddyfile:/etc/caddy/Caddyfile:ro
+      - ./caddy/certs:/certs:ro
+      - client_dist:/srv:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      server:
+        condition: service_healthy
+      client:
+        condition: service_started
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "--no-check-certificate", "https://localhost/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 10s
+    networks:
+      - convive
+
+volumes:
+  client_dist:
+  caddy_data:
+  caddy_config:
+
+networks:
+  convive:

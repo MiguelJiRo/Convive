@@ -1,0 +1,36 @@
+{
+  # CA interna (válida solo si instalas el root cert de Caddy en cada cliente)
+  # Sirve cuando NO tienes mkcert. Si tienes mkcert, comenta `auto_https off` y
+  # define los certs manualmente en el bloque del sitio.
+  auto_https disable_redirects
+  admin off
+}
+
+{$CADDY_DOMAIN} {
+  encode zstd gzip
+
+  handle /api/* {
+    reverse_proxy convive-server:3001 {
+      health_uri /api/health
+      health_interval 30s
+    }
+  }
+
+  handle {
+    root * /srv
+    try_files {path} /index.html
+    file_server
+  }
+
+  header {
+    X-Frame-Options "SAMEORIGIN"
+    Referrer-Policy "strict-origin-when-cross-origin"
+    X-Content-Type-Options "nosniff"
+    Permissions-Policy "geolocation=(), microphone=(), camera=()"
+  }
+
+  # Si existen los certificados de mkcert, úsalos. Si no, Caddy emitirá uno
+  # autofirmado con su CA interna (importa el root cert en los dispositivos
+  # ejecutando `caddy trust` en el host o instalándolo manualmente).
+  tls /certs/convive.lan.pem /certs/convive.lan-key.pem
+}

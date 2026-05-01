@@ -1,0 +1,9 @@
+{
+  "id": "recurring-expenses",
+  "name": "Gastos recurrentes",
+  "version": "1.0.0",
+  "convive": ">=0.2.0",
+  "description": "Genera gastos repetitivos automáticamente cada noche.",
+  "icon": "refresh-cw",
+  "depends": ["expenses"]
+}

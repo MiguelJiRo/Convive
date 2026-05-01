@@ -1,0 +1,9 @@
+{
+  "id": "my-module",
+  "name": "Mi Módulo",
+  "version": "0.1.0",
+  "convive": ">=0.2.0",
+  "description": "Una breve descripción de tu módulo.",
+  "icon": "package",
+  "depends": []
+}

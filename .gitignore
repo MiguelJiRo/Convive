@@ -1,0 +1,21 @@
+node_modules/
+.npm/
+.cache/
+dist/
+dist-modules/
+build/
+coverage/
+.env
+.env.*
+!.env.example
+data/
+data/*
+!data/.gitkeep
+caddy/certs/*
+!caddy/certs/.gitkeep
+.DS_Store
+*.log
+
+# Documentación interna (no se publica)
+DEVELOPMENT.md
+docs/
